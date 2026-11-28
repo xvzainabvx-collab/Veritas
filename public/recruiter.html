@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERITAS — Recruiter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090f'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%234be3b0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head><body><main>
+<header class="top"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f141f" stroke="#1f2838"/><path d="M8 9l8 15 8-15" fill="none" stroke="#4be3b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>VERITAS</a>
+<nav><a href="/">Student</a><a href="/issuer.html">Issuer</a><a href="/recruiter.html" class="on">Recruiter</a><a href="/deploy.html">Deploy</a></nav></header>
+<div class="page-head"><div class="eyebrow">Recruiters</div><h1>Hire on evidence, not adjectives.</h1>
+<p>Decision support only. Missing evidence is not dishonesty, and no candidate is rejected automatically.</p></div>
+<div class="card"><h2><span class="num">01</span>Sign in (recruiter)</h2><div id=login></div><div id=who class=note></div></div>
+<div class="card"><h2><span class="num">02</span>Role requirements</h2><div class="grid"><div class="field"><label>Candidate user ID</label><input id=cand placeholder="candidate user id"></div><div class="field"><label>Required skills (comma-separated)</label><input id=skills value="Python,Data Structures"></div></div><button onclick="match()">Compare against public evidence</button><div id=m></div></div>
+<div class="card"><h2><span class="num">03</span>Verify a zero-knowledge proof</h2><p class=note>Paste the candidate's JSON (proof + publicSignals). You learn only the threshold and commitment, never the CGPA.</p><div class="field"><textarea id=zp rows=5 placeholder='{"proof": {…}, "publicSignals": […]}'></textarea></div><button onclick="vz()">Verify proof</button><div id=z></div></div>
+<div class="footer">VERITAS · RECRUITER PORTAL</div>
+<script src="/app.js"></script><script>
+loginBox($('login'),u=>{$('who').textContent='Signed in: '+u.role});
+async function match(){try{const id=$('cand').value;const[r,p]=await Promise.all([api('/api/recruiter/match?userId='+id+'&skills='+encodeURIComponent($('skills').value)),api('/api/profile/'+id)]);
+$('m').innerHTML='<table><tr><th>Requirement<th>Met<th>Verification<th>Note</tr>'+r.requirements.map(x=>`<tr><td>${esc(x.skill)}<td class=${x.met?'ok':'bad'}>${x.met?'Yes':'Missing'}<td>${x.verification}<td>${esc(x.note||'')}</tr>`).join('')+`</table><p><b>Trust Evidence Score:</b> ${p.trust.score??'Insufficient Evidence'}<br><span class=note>${esc(p.trust.label)}. ${esc(p.note)}</span></p>`}catch(e){$('m').innerHTML='<span class=bad>'+esc(e.message)+'</span>'}}
+async function vz(){try{const r=await api('/api/zk/verify',JSON.parse($('zp').value));$('z').innerHTML=`<b class=${r.valid?'ok':'bad'}>${r.valid?'Proof VALID':'Proof INVALID'}</b><p class=note>${esc(r.disclosed)}</p>`}catch(e){$('z').innerHTML='<span class=bad>'+esc(e.message)+'</span>'}}
+</script></main></body></html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VERITAS — Proof over promises</title>
+<meta name="description" content="Evidence-first skills identity on Avalanche. Turn CV claims into evidence that can be assessed, reviewed and verified.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090f'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%234be3b0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body><div class="wrap">
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f141f" stroke="#1f2838"/><path d="M8 9l8 15 8-15" fill="none" stroke="#4be3b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>VERITAS</a>
+  <nav><a href="/" class="on">Student</a><a href="/issuer.html">Issuer</a><a href="/recruiter.html">Recruiter</a><a href="/deploy.html">Deploy</a></nav>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">Evidence-first skills identity</div>
+    <h1>Stop claiming skills. <em>Start proving them.</em></h1>
+    <p>Turn CV claims into evidence that can be assessed, reviewed and independently verified, anchored on Avalanche. AI analysis is not a qualification, and issuer-backed credentials stay distinct.</p>
+    <div class="cta"><a class="btn" href="#identity">Build your identity</a><a class="btn secondary" href="#prooflab">Try the Proof Lab</a></div>
+  </div>
+  <svg class="seal" viewBox="0 0 300 300" role="img" aria-label="Verification seal">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7aa8ff"/><stop offset="1" stop-color="#4be3b0"/></linearGradient></defs>
+    <circle cx="150" cy="150" r="140" fill="#0c1019" stroke="#1f2838"/>
+    <g class="ring"><circle cx="150" cy="150" r="124" fill="none" stroke="url(#g)" stroke-width="1.5" stroke-dasharray="3 9"/></g>
+    <g class="ring2"><circle cx="150" cy="150" r="100" fill="none" stroke="#2a3650" stroke-width="1" stroke-dasharray="40 14"/></g>
+    <circle cx="150" cy="150" r="72" fill="#0f141f" stroke="url(#g)" stroke-width="2"/>
+    <path d="M118 140l32 56 32-56" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M118 140h64" stroke="#4be3b0" stroke-width="2" opacity=".5"/>
+  </svg>
+</section>
+
+<div class="strip">
+  <div><b>PRIVATE BY DEFAULT</b><span>Claims stay yours until you publish them.</span></div>
+  <div><b>REAL EVIDENCE</b><span>GitHub signals and a sandboxed practical.</span></div>
+  <div><b>HUMAN REVIEW</b><span>Mentors attest; AI never decides alone.</span></div>
+  <div><b>ON-CHAIN, NO PII</b><span>Only hashes live on Avalanche C-Chain.</span></div>
+</div>
+
+<div class="section-title" style="margin-top:0"><h2>Your workspace</h2><p>Create an identity, claim a skill, then back it with evidence.</p></div>
+<section class="grid">
+  <div class="card" id="identity">
+    <h2><span class="num">01</span>Your identity</h2>
+    <p class="muted">Create an account or sign in to manage private skill claims and choose what appears publicly.</p>
+    <div class="field"><label for="name">Name (for registration)</label><input id="name" placeholder="Your name" autocomplete="name"></div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" placeholder="At least 8 characters" autocomplete="current-password"></div>
+    <div class="actions"><button onclick="registerUser()">Create account</button><button class="secondary" onclick="loginUser()">Sign in</button><button class="secondary" onclick="logoutUser()">Sign out</button></div>
+    <div id="authMsg" class="status muted">Not signed in.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">02</span>Evidence strength</h2>
+    <div id="score" class="score">—</div>
+    <p id="scoreLabel" class="muted">Sign in to view your evidence score.</p>
+    <div id="scoreParts"></div>
+  </div>
+
+  <div class="card wide">
+    <h2><span class="num">03</span>Claim a skill</h2>
+    <p class="muted">A claim starts as self-declared. Add a public GitHub repository to request automated evidence analysis.</p>
+    <div class="grid">
+      <div class="field"><label for="skill">Skill</label><input id="skill" placeholder="e.g. Python"></div>
+      <div class="field"><label for="repo">Public GitHub repository (optional)</label><input id="repo" placeholder="owner/repository or GitHub URL"></div>
+    </div>
+    <button onclick="createClaim()">Submit skill claim</button>
+    <div id="claimMsg" class="status muted">Sign in to submit a claim.</div>
+    <div id="claims"></div>
+  </div>
+
+  <div class="card" id="prooflab">
+    <h2><span class="num">04</span>Skill Proof Lab</h2>
+    <span class="pill">Automated assessment</span>
+    <p class="muted">Inspect a public repository using GitHub metadata, file structure, languages, tests and documentation signals.</p>
+    <div class="field"><label for="anRepo">GitHub repository</label><input id="anRepo" value="pallets/click" placeholder="owner/repository"></div>
+    <button onclick="analyzeRepo()">Analyze evidence</button>
+    <div id="analysis" class="status muted">No repository analyzed yet.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">05</span>Practical challenge</h2>
+    <span class="pill">Python · Two Sum</span>
+    <p id="challengePrompt" class="muted">Loading challenge…</p>
+    <textarea id="code" spellcheck="false" aria-label="Python solution" placeholder="Write your two_sum(nums, target) function here"></textarea>
+    <button onclick="runChallenge()">Run hidden tests</button>
+    <div id="challengeResult" class="status muted">Your code runs in a restricted runner. Passing tests alone does not issue a credential.</div>
+  </div>
+
+  <div class="card wide">
+    <h2><span class="num">06</span>Avalanche credential check</h2>
+    <p class="muted">Read-only lookup against the registry on Fuji. No transaction is sent and nothing is simulated.</p>
+    <div class="field"><label for="credentialId">Credential ID</label><input id="credentialId" inputmode="numeric" placeholder="e.g. 1"></div>
+    <button onclick="verifyCredential()">Verify on Avalanche Fuji</button>
+    <div id="chainResult" class="status muted">Contract status will be shown here.</div>
+  </div>
+</section>
+
+<div class="section-title"><h2>Four levels of trust</h2><p>Every credential says how it was backed, so a recruiter never has to guess.</p></div>
+<section class="levels">
+  <div class="level" style="--w:25%"><i>LEVEL 0</i><b>AI-Assessed</b><p>Automated signals only. Useful, not a qualification.</p></div>
+  <div class="level" style="--w:50%"><i>LEVEL 1</i><b>Practically Demonstrated</b><p>Passed a restricted, hidden-test challenge.</p></div>
+  <div class="level" style="--w:75%"><i>LEVEL 2</i><b>Human-Attested</b><p>A named mentor reviewed the evidence.</p></div>
+  <div class="level" style="--w:100%"><i>LEVEL 3</i><b>Credential Verified</b><p>Issued by an authorised issuer wallet.</p></div>
+</section>
+
+<div class="footer">VERITAS · EVIDENCE STRENGTH, NOT HUMAN WORTH · DEMO BUILD</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script><script src="/app.js"></script><script src="/student.js"></script>
+</body></html>

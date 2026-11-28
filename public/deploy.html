@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERITAS — Deploy to Fuji</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090f'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%234be3b0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head><body><main>
+<header class="top"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f141f" stroke="#1f2838"/><path d="M8 9l8 15 8-15" fill="none" stroke="#4be3b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>VERITAS</a>
+<nav><a href="/">Student</a><a href="/issuer.html">Issuer</a><a href="/recruiter.html">Recruiter</a><a href="/deploy.html" class="on">Deploy</a></nav></header>
+
+<div class="page-head"><div class="eyebrow">Avalanche C-Chain · Fuji testnet</div><h1>Deploy the registry with MetaMask.</h1>
+<p>Sign the deployment in your own wallet. No private key is typed into this app or stored in <code>.env</code>. The connected wallet becomes the contract owner.</p></div>
+
+<ol class="steps">
+  <li id="s1"><div><h3>Connect MetaMask</h3><p class="note">Opens MetaMask and asks for account access.</p><button id="b1">Connect wallet</button><dl class="kv" id="k1"></dl></div></li>
+  <li id="s2"><div><h3>Switch to Avalanche Fuji</h3><p class="note">Chain ID 43113. MetaMask will offer to add the network if it is missing.</p><button id="b2" disabled>Switch / add Fuji</button><dl class="kv" id="k2"></dl></div></li>
+  <li id="s3"><div><h3>Get test AVAX</h3><p class="note">Deployment needs a little Fuji AVAX for gas. Free from the <a href="https://core.app/tools/testnet-faucet/" target="_blank" rel="noopener">Core faucet</a> (select Avalanche C-Chain), then refresh your balance.</p><button id="b3" class="secondary" disabled>Check balance</button><dl class="kv" id="k3"></dl></div></li>
+  <li id="s4"><div><h3>Deploy VeritasRegistry</h3><p class="note">Sends one real transaction. MetaMask will show the gas fee for you to confirm.</p><button id="b4" disabled>Deploy contract</button><div id="out4" class="status" hidden></div></div></li>
+  <li id="s5"><div><h3>Authorise an issuer</h3><p class="note">The owner can only revoke; issuing needs <code>setIssuer(address,true)</code>. Defaults to your connected wallet so you can test the full flow.</p>
+    <div class="field"><label for="iss">Issuer wallet</label><input id="iss" placeholder="0x…"></div><button id="b5" disabled>Authorise issuer</button><div id="out5" class="status" hidden></div></div></li>
+  <li id="s6"><div><h3>Connect it to the app</h3><p class="note">Sign in as the admin to save the address so the whole app starts using it immediately, no restart. Or copy the line into <code>.env</code>.</p>
+    <div id="login"></div><button id="b6" disabled>Save address to server</button><div id="out6" class="status" hidden></div></div></li>
+</ol>
+<div class="footer">TESTNET ONLY · NEVER USE A WALLET HOLDING REAL FUNDS FOR DEMOS</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script><script src="/app.js"></script>
+<script>
+const FUJI={chainId:'0xa869',chainName:'Avalanche Fuji C-Chain',nativeCurrency:{name:'Avalanche',symbol:'AVAX',decimals:18},rpcUrls:['https://api.avax-test.network/ext/bc/C/rpc'],blockExplorerUrls:['https://testnet.snowtrace.io']};
+const EXP='https://testnet.snowtrace.io';
+let eth,provider,signer,account,deployed=null,txHash=null;
+const mark=(n,s)=>{const li=$('s'+n);li.classList.remove('active','done');if(s)li.classList.add(s)};
+const kv=(id,o)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');
+const out=(id,html,cls)=>{const e=$(id);e.hidden=false;e.className='status '+(cls||'');e.innerHTML=html};
+const err=e=>esc(e.shortMessage||e.info?.error?.message||e.message||String(e));
+const short=a=>a.slice(0,6)+'…'+a.slice(-4);
+const pickProvider=()=>{const w=window.ethereum;if(!w)return null;const l=w.providers||[];return l.find(p=>p.isMetaMask&&!p.isBraveWallet&&!p.isCoinbaseWallet)||w};
+mark(1,'active');
+if(!window.ethereum)$('k1').innerHTML='<dt>Status</dt><dd class="bad">No wallet detected. Install <a href="https://metamask.io/download/" target="_blank" rel="noopener">MetaMask</a> and reload.</dd>';
+
+$('b1').onclick=async()=>{try{eth=pickProvider();if(!eth)throw new Error('MetaMask not found in this browser.');
+  const acc=await eth.request({method:'eth_requestAccounts'});account=acc[0];
+  eth.on?.('accountsChanged',()=>location.reload());eth.on?.('chainChanged',()=>location.reload());
+  kv('k1',{Account:`<code>${account}</code>`});mark(1,'done');mark(2,'active');$('b2').disabled=false;$('iss').value=account;
+  if((await eth.request({method:'eth_chainId'}))===FUJI.chainId)$('b2').click()}catch(e){kv('k1',{Error:`<span class=bad>${err(e)}</span>`})}};
+
+$('b2').onclick=async()=>{try{
+  try{await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:FUJI.chainId}]})}
+  catch(e){if(e.code===4902||e.data?.originalError?.code===4902||e.code===-32603)await eth.request({method:'wallet_addEthereumChain',params:[FUJI]});else throw e}
+  provider=new ethers.BrowserProvider(eth);const n=await provider.getNetwork();if(n.chainId!==43113n)throw new Error('Wallet is on chain '+n.chainId+', expected 43113.');
+  signer=await provider.getSigner();kv('k2',{Network:'Avalanche Fuji · 43113'});mark(2,'done');mark(3,'active');$('b3').disabled=false;await $('b3').onclick()}catch(e){kv('k2',{Error:`<span class=bad>${err(e)}</span>`})}};
+
+$('b3').onclick=async()=>{try{const b=await provider.getBalance(account);const avax=ethers.formatEther(b);kv('k3',{Balance:`<b>${Number(avax).toFixed(4)} AVAX</b>`});
+  if(b>=ethers.parseEther('0.02')){mark(3,'done');mark(4,'active');$('b4').disabled=false}else{kv('k3',{Balance:`<b class=bad>${Number(avax).toFixed(4)} AVAX</b>`,Needed:'at least ~0.02 test AVAX. Use the faucet, then click again.'});mark(3,'active')}}catch(e){kv('k3',{Error:`<span class=bad>${err(e)}</span>`})}};
+
+$('b4').onclick=async()=>{$('b4').disabled=true;try{
+  out('out4','Fetching contract artifact…');const a=await api('/api/artifact');
+  out('out4','Waiting for you to confirm in MetaMask…');
+  const f=new ethers.ContractFactory(a.abi,a.bytecode,signer);const c=await f.deploy();const t=c.deploymentTransaction();txHash=t.hash;
+  out('out4',`Submitted <a target=_blank rel=noopener href="${EXP}/tx/${t.hash}">${short(t.hash)}</a>. Waiting for confirmation…`);
+  await c.waitForDeployment();deployed=await c.getAddress();
+  out('out4',`<b class=good>Deployed.</b><dl class=kv><dt>Contract</dt><dd><code>${deployed}</code></dd><dt>Transaction</dt><dd><a target=_blank rel=noopener href="${EXP}/tx/${t.hash}">${t.hash}</a></dd><dt>Explorer</dt><dd><a target=_blank rel=noopener href="${EXP}/address/${deployed}">View on Snowtrace</a></dd><dt>.env line</dt><dd><code>VERITAS_CONTRACT=${deployed}</code></dd></dl>`);
+  try{localStorage.setItem('veritas_contract',deployed)}catch{}
+  mark(4,'done');mark(5,'active');mark(6,'active');$('b5').disabled=false;$('b6').disabled=false}
+  catch(e){out('out4',`<span class=bad>${err(e)}</span>`);$('b4').disabled=false}};
+
+$('b5').onclick=async()=>{try{if(!ethers.isAddress($('iss').value))throw new Error('Enter a valid wallet address.');
+  const a=await api('/api/artifact');const c=new ethers.Contract(deployed,a.abi,signer);out('out5','Waiting for MetaMask…');
+  const t=await c.setIssuer($('iss').value,true);await t.wait();out('out5',`<b class=good>Authorised</b> <code>${short($('iss').value)}</code> · <a target=_blank rel=noopener href="${EXP}/tx/${t.hash}">${short(t.hash)}</a>`);mark(5,'done')}
+  catch(e){out('out5',`<span class=bad>${err(e)}</span>`)}};
+
+loginBox($('login'),u=>{$('login').insertAdjacentHTML('beforeend',`<p class=note>Signed in as ${esc(u.role)}.</p>`)});
+$('b6').onclick=async()=>{try{await api('/api/admin/contract',{address:deployed,txHash});out('out6','<b class=good>Saved.</b> The student, issuer and verification pages now use this contract. No restart needed.');mark(6,'done')}
+  catch(e){out('out6',`<span class=bad>${esc(e.message)}</span><br>Sign in as the admin first, or put <code>VERITAS_CONTRACT=${esc(deployed||'')}</code> in <code>.env</code> and restart.`)}};
+</script></main></body></html>
