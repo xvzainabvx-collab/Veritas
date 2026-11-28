@@ -1,5 +1,11 @@
 # VERITAS — Stop Claiming Skills. Start Proving Them.
+## Live on Avalanche Fuji (C-Chain testnet)
 
+- Contract: `0xaF8B9763823C59Ac995D69bEBB8Ab86732e26027`
+- Explorer: https://testnet.snowtrace.io/address/0xaF8B9763823C59Ac995D69bEBB8Ab86732e26027
+- Deploy transaction: https://testnet.snowtrace.io/tx/0xd71c5ddbe87586d82b5428bd709f61083a687c3fbe0790d843ed7baf20ea4a42
+- Chain ID: 43113
+- Source: `contracts/VeritasRegistry.sol`
 VERITAS is an evidence-first skills identity demo. It combines public GitHub repository signals, a restricted Python practical challenge, human review, private-by-default skill claims, an evidence-strength score, an Avalanche C-Chain credential registry, and a Circom/Groth16 academic-threshold proof.
 
 ## What is implemented
